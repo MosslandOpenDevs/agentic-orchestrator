@@ -38,7 +38,11 @@ dependencies = [
     # Imported across db/ and api/ but were missing from the dependency list,
     # which broke `pip install` based test collection on CI.
     "sqlalchemy>=2.0",
-    "fastapi>=0.115",
+    "fastapi>=0.163.2",  # GHSA-f56c (request-parameter DoS) is fixed in 0.163.2
+    # Not imported directly: declared so that a pip install (no uv.lock) cannot
+    # resolve a CA bundle that still trusts the leaked emSign intermediate
+    # (GHSA-6q48, fixed in 2026.10.19).
+    "certifi>=2026.10.19",
     "uvicorn[standard]>=0.30.0",
 ]
 
