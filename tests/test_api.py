@@ -903,6 +903,21 @@ class TestAdapterYieldIsMeasured:
         assert all(a["signals_24h"] is None for a in adapters)
 
 
+@pytest.fixture
+def enabled_paid_tiers(monkeypatch):
+    """Pin the parsed paid tiers to the pre-2026-12 shape (both enabled).
+
+    The shipped config.yaml switched both tiers off when paid generation was
+    stopped, so tests about what an ENABLED tier does supply their own.
+    """
+    from agentic_orchestrator.llm import router as router_module
+
+    tier = {"enabled": True, "provider": "openai", "model": "gpt-5.4-mini"}
+    monkeypatch.setattr(
+        router_module, "_PAID_TIERS_CACHE", {"debate": dict(tier), "review": dict(tier)}
+    )
+
+
 class TestPaidTierVisibility:
     """A silently-dead paid tier must be visible without reading logs.
 
@@ -912,7 +927,9 @@ class TestPaidTierVisibility:
     quiet day looks like. These endpoints now distinguish the two.
     """
 
-    def test_status_reports_the_tier_as_degraded_under_the_kill_switch(self, client, monkeypatch):
+    def test_status_reports_the_tier_as_degraded_under_the_kill_switch(
+        self, client, monkeypatch, enabled_paid_tiers
+    ):
         monkeypatch.setenv("MOSS_LOCAL_LLM_ONLY", "true")
         router = client.get("/status").json()["components"]["llm_router"]
         assert router["status"] == "degraded"
@@ -939,7 +956,7 @@ class TestPaidTierVisibility:
         monkeypatch.setenv("MOSS_LOCAL_LLM_ONLY", "true")
         assert client.get("/status").json()["status"] == "operational"
 
-    def test_usage_explains_a_zero_ledger(self, client, monkeypatch):
+    def test_usage_explains_a_zero_ledger(self, client, monkeypatch, enabled_paid_tiers):
         monkeypatch.setenv("MOSS_LOCAL_LLM_ONLY", "true")
         data = client.get("/usage").json()
         assert data["today"]["total_cost"] == 0
