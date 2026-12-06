@@ -541,6 +541,21 @@ class TestDegradationIsVisible:
         assert route(router, paid_tier="debate").provider == "ollama"
 
 
+@pytest.fixture
+def enabled_paid_tiers(monkeypatch):
+    """Pin the parsed paid tiers to the pre-2026-12 shape (both enabled).
+
+    The shipped config.yaml switched both tiers off when paid generation was
+    stopped, so tests about what an ENABLED tier does supply their own.
+    """
+    from agentic_orchestrator.llm import router as router_module
+
+    tier = {"enabled": True, "provider": "openai", "model": "gpt-5.4-mini"}
+    monkeypatch.setattr(
+        router_module, "_PAID_TIERS_CACHE", {"debate": dict(tier), "review": dict(tier)}
+    )
+
+
 class TestPaidTierReport:
     """The endpoint-facing view, shared with route() so they cannot drift."""
 
@@ -604,16 +619,36 @@ class TestPaidTierReport:
         )
         assert state["active"] is True
 
-    def test_report_flags_the_real_config_as_degraded_under_the_kill_switch(self, monkeypatch):
-        # End to end against the shipped config.yaml: the debate tier is
-        # enabled there, so engaging the kill switch must show up as degraded
-        # rather than as a healthy all-local system.
+    def test_report_flags_an_enabled_tier_as_degraded_under_the_kill_switch(
+        self, monkeypatch, enabled_paid_tiers
+    ):
+        # A tier that config says should be spending, with the kill switch
+        # engaged, must show up as degraded rather than as a healthy all-local
+        # system. (The shipped config.yaml no longer enables a tier, so the
+        # enabled tier is supplied here.)
         monkeypatch.setenv("MOSS_LOCAL_LLM_ONLY", "true")
         report = paid_tier_report()
         assert report["status"] == "degraded"
         assert report["local_only"] is True
         assert "debate" in report["degraded_tiers"]
         assert "MOSS_LOCAL_LLM_ONLY" in report["paid_tiers"]["debate"]["reason"]
+
+    def test_the_shipped_config_spends_nothing(self, monkeypatch):
+        # End to end against the shipped config.yaml: paid generation was
+        # stopped in 2026-12, so both tiers are off there. Even with the kill
+        # switch released and a key present, no tier may be active, and an
+        # all-local deployment reads as healthy, not degraded.
+        from agentic_orchestrator.llm import router as router_module
+
+        monkeypatch.setattr(router_module, "_PAID_TIERS_CACHE", None)
+        monkeypatch.setenv("MOSS_LOCAL_LLM_ONLY", "false")
+        monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
+        report = paid_tier_report(budget_ok=True)
+        assert report["status"] == "healthy"
+        assert report["degraded_tiers"] == []
+        for name in ("debate", "review"):
+            assert report["paid_tiers"][name]["enabled"] is False
+            assert report["paid_tiers"][name]["active"] is False
 
     def test_report_is_healthy_when_the_tier_can_actually_spend(self, monkeypatch):
         monkeypatch.setenv("MOSS_LOCAL_LLM_ONLY", "false")
@@ -647,7 +682,7 @@ class TestPaidTierReport:
 
         assert len(loads) == 1, f"config.yaml parsed {len(loads)}x for 10 requests"
 
-    def test_caching_the_parse_does_not_freeze_the_verdict(self, monkeypatch):
+    def test_caching_the_parse_does_not_freeze_the_verdict(self, monkeypatch, enabled_paid_tiers):
         # Only the file parse is cached. If the verdict were cached too, the
         # endpoint would keep reporting healthy after the kill switch was
         # engaged -- i.e. the monitoring added to catch a silently dead tier
@@ -673,7 +708,9 @@ class TestPaidTierReport:
         assert "debate" in configured
         assert configured == set(paid_tier_report()["paid_tiers"])
 
-    def test_missing_api_key_is_reported_without_touching_the_network(self, monkeypatch):
+    def test_missing_api_key_is_reported_without_touching_the_network(
+        self, monkeypatch, enabled_paid_tiers
+    ):
         monkeypatch.setenv("MOSS_LOCAL_LLM_ONLY", "false")
         monkeypatch.delenv("OPENAI_API_KEY", raising=False)
         report = paid_tier_report()

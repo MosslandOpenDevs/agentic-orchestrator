@@ -9,6 +9,16 @@ Mossland Agentic Orchestrator의 모든 주요 변경 사항을 이 파일에 �
 
 ## [Unreleased]
 
+### 변경 — 유료 티어 둘을 끔: 유료 생성 중단 (2026-12-06)
+
+`config.yaml`의 `llm.paid_tiers.debate.enabled` 와 `review.enabled` 를 `false` 로 바꿨다. 재단의 2026-12-02 결정(유료 생성은 12월에 먼저 중단, 사이트는 1월에 읽기 전용 보관)의 첫 단계다. 직전 원장: 11월 9,258콜·$78.44(자체 추정).
+
+- **토론은 계속 돈다, 로컬 `gemma3:4b` 로.** 스케줄과 신호 수집은 그대로다. 토론 로그에는 실행당 한 번 강등 WARNING(`tier 'debate' is disabled`)이 찍힌다.
+- **새 플랜은 승격되지 않는다.** 2차 심사는 자기 티어 없이는 판정을 내지 않으므로 후보는 `scored` 에 보류된다. `second_pass.enabled` 는 켜 둔 채다 — 끄면 로컬 채점만으로 승격·자동 승인이 일어난다.
+- **`/status` 와 `/usage` 의 모양은 같다.** `llm_router.paid_tiers.*.enabled` 가 `false` 가 되고 `status` 는 `healthy`(전부 로컬인 배포는 강등이 아니다)다. `/usage` 의 `promotion_review` 에는 `unavailable` 만 쌓이고, 기존 판정이 조회 기간에서 빠지면 `status` 가 `insufficient_data` 로 바뀐다 — 고장이 아니라 이 중단의 결과다.
+- **서버 `.env` 의 `MOSS_LOCAL_LLM_ONLY=false` 는 그대로다.** 수동 `ao` 레거시 경로는 여전히 원장과 예산 상한으로만 묶인다.
+- 되돌리려면 두 값을 `true` 로. 켜진 티어의 동작을 보던 시험 다섯 개는 배포 설정 대신 고정값(`enabled_paid_tiers`)을 쓰고, 배포 설정이 아무것도 쓰지 않는다는 시험을 더했다.
+
 ### 수정 — 코드 주석·문서·사이트가 이 시스템이 아닌 LLM 구성을 설명하던 곳들
 
 주장을 하나씩 코드·`config.yaml`·운영 로그·공용 Ollama 서버에 대조해서 찾았고(모두 읽기 전용, 2026-09-11), 병합 전 리뷰 두 번으로 바로잡았다.

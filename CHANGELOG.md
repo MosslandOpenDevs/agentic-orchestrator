@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed — both paid tiers switched off: paid generation stopped (2026-12-06)
+
+`llm.paid_tiers.debate.enabled` and `review.enabled` in `config.yaml` are now `false`. This is the first step of the foundation's 2026-12-02 decision (stop paid generation in December, archive the site read-only in January). Ledger just before: 9,258 calls / $78.44 in November (self-estimated).
+
+- **Debates keep running, on local `gemma3:4b`.** Schedules and signal collection are unchanged. The debate log carries one degradation WARNING per run (`tier 'debate' is disabled`).
+- **No new plan is promoted.** The second-pass review gives no verdict without its tier, so candidates are held at `scored`. `second_pass.enabled` stays on — turning it off would let the local scorer alone promote and auto-approve.
+- **`/status` and `/usage` keep their shape.** `llm_router.paid_tiers.*.enabled` becomes `false` and `status` reads `healthy` (an all-local deployment is not degraded). `promotion_review` on `/usage` accumulates only `unavailable`, and once the earlier verdicts age out of the window its `status` turns `insufficient_data` — a consequence of this stop, not a fault.
+- **The server's `MOSS_LOCAL_LLM_ONLY=false` is untouched.** The manual `ao` legacy path is still bounded only by the ledger and the budget cap.
+- To resume, set both back to `true`. Five tests about what an enabled tier does now pin their own tiers (`enabled_paid_tiers`) instead of reading the shipped config, and one test asserts the shipped config spends nothing.
+
 ### Fixed — places the code comments, docs and site described an LLM setup this one is not
 
 Found by reading each claim against the code, `config.yaml`, the production logs and the shared Ollama server (all read-only, 2026-09-11), then corrected through two pre-merge review rounds.
