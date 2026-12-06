@@ -232,7 +232,7 @@ project:
 #   2. a tier below with enabled: true          (names who may use them)
 # Budget limits above still apply — over budget, the tier degrades to local.
 llm:
-  # 2026-12: both tiers switched OFF — paid generation is stopped (foundation
+  # 2026-12-06: both tiers switched OFF — paid generation is stopped (foundation
   # decision of 2026-12-02). Debates keep running on local Ollama; the
   # second-pass reviewer cannot run without its tier, so promotion candidates
   # are HELD at `scored` and no new plan is promoted. To resume, set both

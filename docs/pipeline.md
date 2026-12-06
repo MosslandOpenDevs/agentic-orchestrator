@@ -89,7 +89,8 @@
 ```
 
 - **스케줄**: PM2 (TEST: 1시간마다, PROD: 6시간마다)
-- **LLM**: `gpt-5.4-mini` — 유료 티어 `config.yaml`의 `llm.paid_tiers.debate`. 토론의 에이전트
+- **LLM**: 2026-12-06부터 로컬 `gemma3:4b` — 유료 티어 `llm.paid_tiers.debate` 를 껐다(유료 생성
+  중단). 티어를 다시 켜면 `gpt-5.4-mini` — 유료 티어 `config.yaml`의 `llm.paid_tiers.debate`. 토론의 에이전트
   호출은 전부 `paid_tier="debate"`로 라우터(`llm/router.py`)를 거친다. 임베딩은 쓰지 않는다
   - **강등은 호출마다 판정한다.** 프로세스 환경의 `MOSS_LOCAL_LLM_ONLY=false`, 티어의 `enabled`,
     API 키, 예산 여유 중 하나라도 없으면 그 호출은 로컬 Ollama `gemma3:4b`로 간다. 예산은 호출마다
@@ -142,7 +143,8 @@
 
 - **트리거**: 토론 완료 후 자동 실행
 - **LLM**: 점수화는 로컬 Ollama `gemma3:4b`(`force_local`), 2차 심사는 `gpt-5.4-mini` — 유료 티어
-  `config.yaml`의 `llm.paid_tiers.review`. 심사를 받지 못한 후보(티어가 로컬로 강등, 호출 실패,
+  `config.yaml`의 `llm.paid_tiers.review`. **2026-12-06부터 이 티어는 꺼져 있어 심사가 돌지 않고,
+  모든 후보가 아래 규칙대로 보류된다(새 승격·새 플랜 없음).** 심사를 받지 못한 후보(티어가 로컬로 강등, 호출 실패,
   사이클당 심사 한도 소진)는 승격하지 않고 `scored` 로 보류한다 (`scoring/second_pass.py`)
 - **출력**: DB 저장. 플랜 행은 기획 문서가 있을 때만 — 토론의 `final_plan` 을 그 사이클에서
   처음 승격된 아이디어 하나가 가져가고, 나머지 승격은 플랜 행 없이 `promoted` 로 남는다

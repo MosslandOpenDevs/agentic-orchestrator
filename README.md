@@ -207,6 +207,11 @@ by `debate.normal.*_agents_per_round` in `config.yaml`.
 
 ### Which model runs a debate
 
+> **As of 2026-12-06 both paid tiers are switched off** (`llm.paid_tiers.debate.enabled`
+> and `review.enabled` are `false` in `config.yaml` — paid generation is stopped). Debates
+> run on local `gemma3:4b`; the second-pass review does not run, so promotion candidates are
+> held at `scored` and no new plan is promoted. What follows describes the tiers when enabled.
+
 The debate is one of two paid-API tiers in `llm.paid_tiers` (the other,
 `review`, is the second-pass promotion review), and it takes **two
 independent switches** to get there. Both must be on before a cent is spent on the debate:
