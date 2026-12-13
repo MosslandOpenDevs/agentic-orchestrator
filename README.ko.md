@@ -369,3 +369,7 @@ MIT License - 자세한 내용은 [LICENSE](LICENSE)를 참조하세요.
 ---
 
 *모스랜드 생태계를 위해 구축됨 - 사람이 가이드하고, AI가 구동하는 혁신.*
+
+---
+
+작성 방식: **AI 보조 · 사람 검토** (2026년 12월 유료 생성 중단 안내) · [AI 생성 콘텐츠 표시 정책 v1.0](https://github.com/mossland/Disclosure-and-Materials/blob/main/disclosures/2026/2026-09-16_ai-content-labelling-policy.md)

@@ -1380,3 +1380,7 @@ trends:
 - 모니터링용 웹 대시보드
 - Slack/Discord 알림
 - 비용 추적 및 예산 제한
+
+---
+
+작성 방식: **AI 보조 · 사람 검토** (2026년 12월 유료 생성 중단 기록) · [AI 생성 콘텐츠 표시 정책 v1.0](https://github.com/mossland/Disclosure-and-Materials/blob/main/disclosures/2026/2026-09-16_ai-content-labelling-policy.md)
