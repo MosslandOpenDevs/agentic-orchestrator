@@ -1381,3 +1381,7 @@ trends:
 - Web dashboard for monitoring
 - Slack/Discord notifications
 - Cost tracking and budget limits
+
+---
+
+Authoring: **AI-assisted · human-reviewed** (the December 2026 entry on paid generation) · [AI-Generated Content Labelling Policy v1.0](https://github.com/mossland/Disclosure-and-Materials/blob/main/disclosures/2026/2026-09-16_ai-content-labelling-policy.md)
